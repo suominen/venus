@@ -14,9 +14,10 @@ Notes:
    added.
 """
 
+from __future__ import absolute_import
+from __future__ import print_function
 import sys, xml.dom.minidom, textwrap
 from xml.dom import Node, minidom
-
 atomNS = 'http://www.w3.org/2005/Atom'
 planetNS = 'http://planet.intertwingly.net/'
 
@@ -106,4 +107,4 @@ if source:
         source[0].parentNode.removeChild(source[0])
 
 # print out results
-print dom.toxml('utf-8')
+sys.stdout.buffer.write(dom.toxml('utf-8'))

@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+from __future__ import absolute_import
 import unittest, xml.dom.minidom
 from planet import shell, config, logger
 

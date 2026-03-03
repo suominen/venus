@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+from __future__ import absolute_import
 import unittest, xml.dom.minidom
 from planet import shell, config, logger
 
@@ -169,17 +170,17 @@ try:
             sed = Popen(['sed','--version'],stdout=PIPE,stderr=PIPE)
             sed.communicate()
             if sed.returncode == 0: _no_sed = False
-        except WindowsError:
+        except OSError:
             pass
 
     if _no_sed:
-        logger.warn("sed is not available => can't test stripAd_yahoo")
+        print("sed is not available => can't test stripAd_yahoo")
         del FilterTests.test_stripAd_yahoo      
 
     try:
         import libxml2
     except:
-        logger.warn("libxml2 is not available => can't test xpath_sifter")
+        print("libxml2 is not available => can't test xpath_sifter")
         del FilterTests.test_xpath_filter1
         del FilterTests.test_xpath_filter2
 

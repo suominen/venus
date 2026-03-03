@@ -1,10 +1,11 @@
 #!/usr/bin/env python
 
+from __future__ import absolute_import
 import unittest, os, shutil
 from planet import config, opml
 from os.path import split
 from glob import glob
-from ConfigParser import ConfigParser
+from configparser import ConfigParser
 
 workdir = os.path.join('tests', 'work', 'config', 'cache')
 

@@ -4,7 +4,8 @@
 # See http://www.whatwg.org/specs/web-forms/current-work/#seeding
 #
 
-import _base
+from __future__ import absolute_import
+from . import _base
 
 from html5lib.constants import spaceCharacters
 spaceCharacters = u"".join(spaceCharacters)

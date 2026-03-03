@@ -1,3 +1,5 @@
+from __future__ import absolute_import
+from functools import reduce
 try:
     frozenset
 except NameError:
@@ -95,7 +97,7 @@ class HTMLSerializer(object):
           "escape_rcdata", "resolve_entities", "sanitize")
 
     def __init__(self, **kwargs):
-        if kwargs.has_key('quote_char'):
+        if 'quote_char' in kwargs:
             self.use_best_quote_char = False
         for attr in self.options:
             setattr(self, attr, kwargs.get(attr, getattr(self, attr)))
@@ -165,7 +167,7 @@ class HTMLSerializer(object):
                     self.serializeError(_("Unexpected child element of a CDATA element"))
                 attrs = token["data"]
                 if hasattr(attrs, "items"):
-                    attrs = attrs.items()
+                    attrs = list(attrs.items())
                 attrs.sort()
                 attributes = []
                 for k,v in attrs:

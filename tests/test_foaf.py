@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 
+from __future__ import absolute_import
 import unittest, os, shutil
 from planet.foaf import foaf2config
-from ConfigParser import ConfigParser
+from configparser import ConfigParser
 from planet import config, logger
 
 workdir = 'tests/work/config/cache'
@@ -119,8 +120,8 @@ class FoafTest(unittest.TestCase):
 try:
     import RDF
 except:
-    logger.warn("Redland RDF is not available => can't test FOAF reading lists")
-    for key in FoafTest.__dict__.keys():
+    if logger: logger.warn("Redland RDF is not available => can't test FOAF reading lists")
+    for key in list(FoafTest.__dict__.keys()):
         if key.startswith('test_'): delattr(FoafTest, key)
 
 if __name__ == '__main__':

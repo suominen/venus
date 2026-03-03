@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+from __future__ import absolute_import
 import unittest, planet
 from planet import idindex, config
 
@@ -19,12 +20,12 @@ class idIndexTest(unittest.TestCase):
         index = idindex.create()
         iri = 'http://www.\xe8\xa9\xb9\xe5\xa7\x86\xe6\x96\xaf.com/'
         index[filename('', iri)] = 'data'
-        index[filename('', iri.decode('utf-8'))] = 'data'
+        index[filename('', iri)] = 'data'
         index[filename('', u'1234')] = 'data'
         index.close()
         
     def test_index_spider(self):
-        import test_spider
+        from . import test_spider
         config.load(test_spider.configfile)
 
         index = idindex.create()
@@ -37,8 +38,8 @@ class idIndexTest(unittest.TestCase):
 
             index = idindex.open()
             self.assertEqual(12, len(index))
-            self.assertEqual('tag:planet.intertwingly.net,2006:testfeed1', index['planet.intertwingly.net,2006,testfeed1,1'])
-            self.assertEqual('http://intertwingly.net/code/venus/tests/data/spider/testfeed3.rss', index['planet.intertwingly.net,2006,testfeed3,1'])
+            self.assertEqual('tag:planet.intertwingly.net,2006:testfeed1', index['planet.intertwingly.net,2006,testfeed1,1'].decode('utf-8'))
+            self.assertEqual('http://intertwingly.net/code/venus/tests/data/spider/testfeed3.rss', index['planet.intertwingly.net,2006,testfeed3,1'].decode('utf-8'))
             index.close()
         finally:
             import os, shutil
@@ -46,17 +47,17 @@ class idIndexTest(unittest.TestCase):
             os.removedirs(os.path.split(test_spider.workdir)[0])
 
     def test_index_splice(self):
-        import test_splice
+        from . import test_splice
         config.load(test_splice.configfile)
         index = idindex.create()
 
         self.assertEqual(12, len(index))
-        self.assertEqual('tag:planet.intertwingly.net,2006:testfeed1', index['planet.intertwingly.net,2006,testfeed1,1'])
-        self.assertEqual('http://intertwingly.net/code/venus/tests/data/spider/testfeed3.rss', index['planet.intertwingly.net,2006,testfeed3,1'])
+        self.assertEqual('tag:planet.intertwingly.net,2006:testfeed1', index['planet.intertwingly.net,2006,testfeed1,1'].decode('utf-8'))
+        self.assertEqual('http://intertwingly.net/code/venus/tests/data/spider/testfeed3.rss', index['planet.intertwingly.net,2006,testfeed3,1'].decode('utf-8'))
 
         for key in index.keys():
-            value = index[key]
-            if value.find('testfeed2')>0: index[key] = value.swapcase()
+            value = index[key].decode('utf-8')
+            if value.find('testfeed2')>0: index[key] = value.swapcase().encode('utf-8')
         index.close()
 
         from planet.splice import splice

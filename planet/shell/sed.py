@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 from subprocess import Popen, PIPE
 
 def run(script, doc, output_file=None, options={}):
@@ -11,9 +12,10 @@ def run(script, doc, output_file=None, options={}):
     proc = Popen(['sed', '-f', script],
         stdin=PIPE, stdout=out, stderr=PIPE)
 
-    stdout, stderr = proc.communicate(doc)
+    doc_bytes = doc.encode('utf-8') if isinstance(doc, str) else doc
+    stdout, stderr = proc.communicate(doc_bytes)
     if stderr:
         import planet
         planet.logger.error(stderr)
 
-    return stdout
+    return stdout.decode('utf-8') if isinstance(stdout, bytes) else stdout

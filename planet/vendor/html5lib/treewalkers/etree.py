@@ -1,11 +1,12 @@
+from __future__ import absolute_import
 import gettext
 _ = gettext.gettext
 
-import new
+import types
 import copy
 import re
 
-import _base
+from . import _base
 from html5lib.constants import voidElements
 
 tag_regexp = re.compile("{([^}]*)}(.*)")
@@ -17,7 +18,7 @@ def getETreeModule(ElementTreeImplementation):
     if name in moduleCache:
         return moduleCache[name]
     else:
-        mod = new.module("_" + ElementTreeImplementation.__name__+"builder")
+        mod = types.ModuleType("_" + ElementTreeImplementation.__name__+"builder")
         objs = getETreeBuilder(ElementTreeImplementation)
         mod.__dict__.update(objs)
         moduleCache[name] = mod
@@ -70,7 +71,7 @@ def getETreeBuilder(ElementTreeImplementation):
                     namespace = None
                     tag = node.tag
                 return (_base.ELEMENT, namespace, tag, 
-                        node.attrib.items(), len(node) or node.text)
+                        list(node.attrib.items()), len(node) or node.text)
     
         def getFirstChild(self, node):
             if isinstance(node, tuple):

@@ -11,6 +11,7 @@ parameters.
 
 Requires Python 2.1, recommends 2.4.
 """
+from __future__ import absolute_import
 __authors__ = [ "Eric van der Vlist <vdv@dyomedea.com>"]
 __license__ = "Python"
 
@@ -18,7 +19,7 @@ import amara
 from sys import stdin, stdout
 from trigram import Trigram
 from xml.dom import XML_NAMESPACE as XML_NS
-import cPickle
+import pickle
 
 ATOM_NSS = {
     u'atom': u'http://www.w3.org/2005/Atom',
@@ -28,9 +29,9 @@ ATOM_NSS = {
 langs = {}
 
 def tri(lang):
-    if not langs.has_key(lang):
+    if lang not in langs:
 	f = open('filters/guess-language/%s.data' % lang, 'r')
-	t = cPickle.load(f)
+	t = pickle.load(f)
 	f.close()
 	langs[lang] = t
     return langs[lang]

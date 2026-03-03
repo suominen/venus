@@ -1,5 +1,6 @@
-import os, sys, imp
-from StringIO import StringIO
+from __future__ import absolute_import
+import os, sys, runpy
+from io import StringIO
 
 def run(script, doc, output_file=None, options={}):
     """ process an Python script using imp """
@@ -21,7 +22,7 @@ def run(script, doc, output_file=None, options={}):
         sys.stderr = plugin_stderr
 
         # determine __file__ value
-        if options.has_key("__file__"):
+        if "__file__" in options:
             plugin_file = options["__file__"]
             del options["__file__"]
         else:
@@ -31,24 +32,22 @@ def run(script, doc, output_file=None, options={}):
         options = sum([['--'+key, value] for key,value in options.items()], [])
         sys.argv = [plugin_file] + options
 
-        # import script
-        handle = open(script, 'r')
+        # run script
         cwd = os.getcwd()
         try:
             try:
-                try:
-                    description=('.plugin', 'rb', imp.PY_SOURCE)
-                    imp.load_module('__main__',handle,plugin_file,description)
-                except SystemExit,e:
-                    if e.code: log.error('%s exit rc=%d',(plugin_file,e.code))
-            except Exception, e:
+                runpy.run_path(script, run_name='__main__')
+            except SystemExit as e:
+                if e.code:
+                    import planet
+                    planet.logger.error('%s exit rc=%d', plugin_file, e.code)
+            except Exception as e:
                 import traceback
                 type, value, tb = sys.exc_info()
                 plugin_stderr.write(''.join(
                    traceback.format_exception_only(type,value) +
                    traceback.format_tb(tb)))
         finally:
-            handle.close()
             if cwd != os.getcwd(): os.chdir(cwd)
 
     finally:

@@ -1,8 +1,8 @@
+from __future__ import absolute_import
 from xml.sax.saxutils import escape
-import sgmllib, time, os, sys, new, urlparse, re
+import sgmllib, time, os, sys, urllib.parse, re
 from planet import config, feedparser
 import htmltmpl
-
 voids=feedparser._BaseHTMLProcessor.elements_no_end_tag
 empty=re.compile(r"<((%s)[^>]*)></\2>" % '|'.join(voids))
 
@@ -11,24 +11,19 @@ class stripHtml(sgmllib.SGMLParser):
     def __init__(self, data):
         sgmllib.SGMLParser.__init__(self)
         self.result=''
-        if isinstance(data, str):
-            try:
-                self.feed(data.decode('utf-8'))
-            except:
-                self.feed(data)
+        if isinstance(data, bytes):
+            self.feed(data.decode('utf-8', 'replace'))
         else:
             self.feed(data)
         self.close()
     def __str__(self):
-        if isinstance(self.result, unicode):
-            return self.result.encode('utf-8')
         return self.result
     def handle_entityref(self, ref):
-        import htmlentitydefs
-        if ref in htmlentitydefs.entitydefs:
-            ref=htmlentitydefs.entitydefs[ref]
+        import html.entities
+        if ref in html.entities.entitydefs:
+            ref=html.entities.entitydefs[ref]
             if len(ref)==1:
-                self.result+=unichr(ord(ref))
+                self.result+=chr(ord(ref))
             elif ref.startswith('&#') and ref.endswith(';'):
                 self.handle_charref(ref[2:-1])
             else:
@@ -38,9 +33,9 @@ class stripHtml(sgmllib.SGMLParser):
     def handle_charref(self, ref):
         try:
             if ref.startswith('x'):
-                self.result+=unichr(int(ref[1:],16))
+                self.result+=chr(int(ref[1:],16))
             else:
-                self.result+=unichr(int(ref))
+                self.result+=chr(int(ref))
         except:
             self.result+='&#%s;' % ref
     def handle_data(self, data):
@@ -49,7 +44,6 @@ class stripHtml(sgmllib.SGMLParser):
 # Data format mappers
 
 def String(value):
-    if isinstance(value, unicode): return value.encode('utf-8')
     return value
 
 def Plain(value):
@@ -161,7 +155,7 @@ def tmpl_mapper(source, rules):
     for name,value in source.items():
         if name.startswith('planet_'):
             output[name[7:]] = String(value)
-        if not output.get('name') and source.has_key('title_detail'):
+        if not output.get('name') and 'title_detail' in source:
             output['name'] = Plain(source.title_detail.value)
 
     # copy over all planet namespaced elements from child source element
@@ -170,7 +164,7 @@ def tmpl_mapper(source, rules):
             if name.startswith('planet_'):
                 output['channel_' + name[7:]] = String(value)
             if not output.get('channel_name') and \
-                source.source.has_key('title_detail'):
+                'title_detail' in source.source:
                 output['channel_name'] = Plain(source.source.title_detail.value)
 
     return output
@@ -178,7 +172,7 @@ def tmpl_mapper(source, rules):
 def _end_planet_source(self):
     self._end_source()
     context = self._getContext()
-    if not context.has_key('sources'): context['sources'] = []
+    if 'sources' not in context: context['sources'] = []
     context.sources.append(context.source)
     del context['source']
 
@@ -188,8 +182,7 @@ def template_info(source):
     # wire in support for planet:source, call feedparser, unplug planet:source
     mixin=feedparser._FeedParserMixin
     mixin._start_planet_source = mixin._start_source
-    mixin._end_planet_source = \
-        new.instancemethod(_end_planet_source, None, mixin)
+    mixin._end_planet_source = _end_planet_source
     data=feedparser.parse(source)
     del mixin._start_planet_source
     del mixin._end_planet_source
@@ -201,7 +194,7 @@ def template_info(source):
     for feed in data.feed.get('sources',[]):
         source = tmpl_mapper(feed, Base)
         sources.append([source.get('name'), source])
-    sources.sort()
+    sources.sort(key=lambda x: x[0] or '')
     output['Channels'] = [source for name,source in sources]
     for entry in data.entries:
         output['Items'].append(tmpl_mapper(entry, Items))
@@ -233,14 +226,14 @@ def template_info(source):
     # remove new_dates and new_channels that aren't "new"
     date = channel = None
     for item in output['Items']:
-        if item.has_key('new_date'):
+        if 'new_date' in item:
             if item['new_date'] == date:
                 del item['new_date']
             else:
                 date = item['new_date']
 
-        if item.has_key('new_channel'):
-            if item['new_channel'] == channel and not item.has_key('new_date'):
+        if 'new_channel' in item:
+            if item['new_channel'] == channel and 'new_date' not in item:
                 del item['new_channel']
             else:
                 channel = item['new_channel']
@@ -258,8 +251,8 @@ def run(script, doc, output_file=None, options={}):
     if output_file:
         basename = os.path.basename(output_file)
         reluri = os.path.splitext(os.path.basename(output_file))[0]
-        tp.set('url', urlparse.urljoin(config.link(),reluri))
-        tp.set('fullurl', urlparse.urljoin(config.link(),basename))
+        tp.set('url', urllib.parse.urljoin(config.link(),reluri))
+        tp.set('fullurl', urllib.parse.urljoin(config.link(),basename))
 
         output = open(output_file, "w")
         output.write(tp.process(template))

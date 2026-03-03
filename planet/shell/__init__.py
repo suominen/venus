@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 import planet
 import os
 import sys
@@ -7,6 +8,9 @@ logged_modes = []
 def run(template_file, doc, mode='template'):
     """ select a template module based on file extension and execute it """
     log = planet.logger
+    if log is None:
+        import logging
+        log = logging.getLogger('planet')
 
     if mode == 'template':
         dirs = planet.config.template_directories()
@@ -17,9 +21,9 @@ def run(template_file, doc, mode='template'):
     if template_file.find('?') < 0:
         extra_options = {}
     else:
-        import cgi
+        from urllib.parse import parse_qsl
         template_file, extra_options = template_file.split('?',1)
-        extra_options = dict(cgi.parse_qsl(extra_options))
+        extra_options = dict(parse_qsl(extra_options))
 
     # see if the template can be located
     for template_dir in dirs:
@@ -48,7 +52,7 @@ def run(template_file, doc, mode='template'):
             module = __import__("_" + module_name)
         except:
             module = __import__(module_name)
-    except Exception, inst:
+    except Exception as inst:
         return log.error("Skipping %s '%s' after failing to load '%s': %s", 
             mode, template_resolved, module_name, inst)
 

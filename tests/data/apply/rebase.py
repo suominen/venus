@@ -1,5 +1,7 @@
 # make href attributes absolute, using base argument passed in
 
+from __future__ import absolute_import
+from __future__ import print_function
 import sys
 try:
   base = sys.argv[sys.argv.index('--base')+1]
@@ -8,7 +10,7 @@ except:
   sys.exit()
 
 from xml.dom import minidom, Node
-from urlparse import urljoin
+from urllib.parse import urljoin
 
 def rebase(node, newbase):
   if node.hasAttribute('href'):
@@ -21,4 +23,4 @@ def rebase(node, newbase):
 
 doc = minidom.parse(sys.stdin)
 rebase(doc.documentElement, base)
-print doc.toxml('utf-8')
+print(doc.toxml('utf-8'))

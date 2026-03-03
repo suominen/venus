@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 import string, gettext
 _ = gettext.gettext
 
@@ -1161,7 +1162,7 @@ tagTokenTypes = frozenset((tokenTypes["StartTag"], tokenTypes["EndTag"],
                            tokenTypes["EmptyTag"]))
 
 
-prefixes = dict([(v,k) for k,v in namespaces.iteritems()])
+prefixes = dict([(v,k) for k,v in namespaces.items()])
 prefixes["http://www.w3.org/1998/Math/MathML"] = "math"
 
 class DataLossWarning(UserWarning):

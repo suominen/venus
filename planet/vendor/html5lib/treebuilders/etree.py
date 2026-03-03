@@ -1,11 +1,11 @@
-import new
+from __future__ import absolute_import
+import types
 import re
 
-import _base
+from . import _base
 from html5lib import ihatexml
 from html5lib import constants
 from html5lib.constants import namespaces
-
 tag_regexp = re.compile("{([^}]*)}(.*)")
 
 moduleCache = {}
@@ -15,7 +15,7 @@ def getETreeModule(ElementTreeImplementation, fullTree=False):
     if name in moduleCache:
         return moduleCache[name]
     else:
-        mod = new.module("_" + ElementTreeImplementation.__name__+"builder")
+        mod = types.ModuleType("_" + ElementTreeImplementation.__name__+"builder")
         objs = getETreeBuilder(ElementTreeImplementation, fullTree)
         mod.__dict__.update(objs)
         moduleCache[name] = mod    
@@ -70,7 +70,7 @@ def getETreeBuilder(ElementTreeImplementation, fullTree=False):
             #XXX - there may be a better way to do this...
             for key in self._element.attrib.keys():
                 del self._element.attrib[key]
-            for key, value in attributes.iteritems():
+            for key, value in attributes.items():
                 if isinstance(key, tuple):
                     name = "{%s}%s"%(key[2], key[1])
                 else:
@@ -132,7 +132,7 @@ def getETreeBuilder(ElementTreeImplementation, fullTree=False):
     
         def cloneNode(self):
             element = Element(self.name, self.namespace)
-            for name, value in self.attributes.iteritems():
+            for name, value in self.attributes.items():
                 element.attributes[name] = value
             return element
     
@@ -231,7 +231,7 @@ def getETreeBuilder(ElementTreeImplementation, fullTree=False):
                 rv.append("|%s<%s>"%(' '*indent, name))
 
                 if hasattr(element, "attrib"):
-                    for name, value in element.attrib.iteritems():
+                    for name, value in element.attrib.items():
                         nsmatch = tag_regexp.match(name)
                         if nsmatch is not None:
                             ns, name = nsmatch.groups()
@@ -287,7 +287,7 @@ def getETreeBuilder(ElementTreeImplementation, fullTree=False):
                 else:
                     attr = " ".join(["%s=\"%s\""%(
                                 filter.fromXmlName(name), value) 
-                                     for name, value in element.attrib.iteritems()])
+                                     for name, value in element.attrib.items()])
                     rv.append("<%s %s>"%(element.tag, attr))
                 if element.text:
                     rv.append(element.text)

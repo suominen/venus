@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 
-import unittest, os, sys, glob, new, re, StringIO, time
+from __future__ import absolute_import
+import unittest, os, sys, glob, re, time
+from io import StringIO
 from planet import config
 from planet.shell import tmpl
 
@@ -19,7 +21,7 @@ class FilterTmplTest(unittest.TestCase):
             description, expect = self.desc_feed_re.search(data).groups()
             testcase.close()
         except:
-            raise RuntimeError, "can't parse %s" % name
+            raise RuntimeError("can't parse %s" % name)
 
         # map to template info
         results = tmpl.template_info(data)
@@ -39,7 +41,7 @@ class FilterTmplTest(unittest.TestCase):
             description, expect = self.desc_config_re.search(data).groups()
             testcase.close()
         except:
-            raise RuntimeError, "can't parse %s" % name
+            raise RuntimeError("can't parse %s" % name)
 
         # map to template info
         config.load(testfiles % (name,'ini'))
@@ -56,12 +58,10 @@ class FilterTmplTest(unittest.TestCase):
 for testcase in glob.glob(testfiles % ('*','xml')):
     root = os.path.splitext(os.path.basename(testcase))[0]
     func = lambda self, name=root: self.eval_feed(name)
-    method = new.instancemethod(func, None, FilterTmplTest)
-    setattr(FilterTmplTest, "test_" + root, method)
+    setattr(FilterTmplTest, "test_" + root, func)
 
 # build a test method for each ini test file
 for testcase in glob.glob(testfiles % ('*','ini')):
     root = os.path.splitext(os.path.basename(testcase))[0]
     func = lambda self, name=root: self.eval_config(name)
-    method = new.instancemethod(func, None, FilterTmplTest)
-    setattr(FilterTmplTest, "test_" + root, method)
+    setattr(FilterTmplTest, "test_" + root, func)

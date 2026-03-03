@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+from __future__ import absolute_import
 import unittest, os, shutil
 from planet import config, splice, logger
 from xml.dom import minidom
@@ -103,7 +104,7 @@ class ApplyTest(unittest.TestCase):
         html = open(os.path.join(workdir, 'index.html')).read()
         self.assertTrue(html.find(' href="http://example.com/default.css"')>=0)
 
-import test_filter_genshi
+from . import test_filter_genshi
 for method in dir(test_filter_genshi.GenshiFilterTests):
     if method.startswith('test_'): break
 else:
@@ -125,9 +126,9 @@ except ImportError:
         except IOError:
             exitcode = -1
     except:
-        import commands
-        (exitstatus,output) = commands.getstatusoutput('xsltproc -V')
-        exitcode = ((exitstatus>>8) & 0xFF)
+        import subprocess
+        result = subprocess.run(['xsltproc', '-V'], capture_output=True)
+        exitcode = result.returncode
 
     if exitcode:
         logger.warn("xsltproc is not available => can't test XSLT templates")

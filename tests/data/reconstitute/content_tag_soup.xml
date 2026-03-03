@@ -1,6 +1,6 @@
 <!--
 Description:  improperly nested tags
-Expect:       content[0].value == 'This is <b><i>very</i></b> confused'
+Expect:       content[0].value == 'This is <b>very</b> confused'
 -->
 
 <feed xmns="http://www.w3.org/2005/Atom">

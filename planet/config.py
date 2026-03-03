@@ -26,17 +26,18 @@ Todo:
   * error handling (example: no planet section)
 """
 
-import os, sys, re, urllib
-from ConfigParser import ConfigParser
-from urlparse import urljoin
-
+from __future__ import absolute_import
+from __future__ import print_function
+import os, sys, re, io, urllib.request, urllib.parse, urllib.error
+from configparser import ConfigParser
+from urllib.parse import urljoin
 parser = ConfigParser()
 
 planet_predefined_options = ['filters']
 
 def __init__():
     """define the struture of an ini file"""
-    import config
+    from . import config
 
     # get an option from a section
     def get(section, option, default):
@@ -140,7 +141,8 @@ def load(config_files):
     parser = ConfigParser()
     parser.read(config_files)
 
-    import config, planet
+    import sys, planet
+    config = sys.modules[__name__]
     from planet import opml, foaf, csv_config
     log = planet.logger
     if not log:
@@ -206,12 +208,11 @@ def load(config_files):
             elif content_type(list).find('csv')>=0:
                 csv_config.csv2config(data, cached_config)
             elif content_type(list).find('config')>=0:
-                cached_config.readfp(data)
+                cached_config.read_string(data.read().decode('utf-8', 'replace'))
             else:
                 from planet import shell
-                import StringIO
-                cached_config.readfp(StringIO.StringIO(shell.run(
-                    content_type(list), data.getvalue(), mode="filter")))
+                cached_config.read_string(shell.run(
+                    content_type(list), data.getvalue().decode('utf-8', 'replace'), mode="filter"))
 
             if cached_config.sections() in [[], [list]]: 
                 raise Exception
@@ -221,10 +222,10 @@ def load(config_files):
 
 def downloadReadingList(list, orig_config, callback, use_cache=True, re_read=True):
     from planet import logger
-    import config
+    from . import config
     try:
 
-        import urllib2, StringIO
+        import urllib.request, urllib.error, urllib.parse
         from planet.spider import filename
 
         # list cache file name
@@ -259,21 +260,21 @@ def downloadReadingList(list, orig_config, callback, use_cache=True, re_read=Tru
             path = os.path.abspath(os.path.curdir)
             base = urljoin('file:///', path.replace(':','|').replace('\\','/'))
 
-        request = urllib2.Request(urljoin(base + '/', list))
-        if options.has_key("etag"):
+        request = urllib.request.Request(urljoin(base + '/', list))
+        if "etag" in options:
             request.add_header('If-None-Match', options['etag'])
-        if options.has_key("last-modified"):
+        if "last-modified" in options:
             request.add_header('If-Modified-Since',
                 options['last-modified'])
-        response = urllib2.urlopen(request)
-        if response.headers.has_key('etag'):
+        response = urllib.request.urlopen(request)
+        if 'etag' in response.headers:
             cached_config.set(list, 'etag', response.headers['etag'])
-        if response.headers.has_key('last-modified'):
+        if 'last-modified' in response.headers:
             cached_config.set(list, 'last-modified',
                 response.headers['last-modified'])
 
         # convert to config.ini
-        data = StringIO.StringIO(response.read())
+        data = io.BytesIO(response.read())
 
         if callback: callback(data, cached_config)
 
@@ -289,10 +290,10 @@ def downloadReadingList(list, orig_config, callback, use_cache=True, re_read=Tru
             if use_cache:  
                 orig_config.read(cache_filename)
             else:
-                cdata = StringIO.StringIO()
+                cdata = io.StringIO()
                 cached_config.write(cdata)
                 cdata.seek(0)
-                orig_config.readfp(cdata)
+                orig_config.read_file(cdata)
     except:
         try:
             if re_read:
@@ -353,9 +354,9 @@ def feedtype():
 
 def subscriptions():
     """ list the feed subscriptions """
-    return __builtins__['filter'](lambda feed: feed!='Planet' and 
-        feed not in template_files()+filters()+reading_lists(),
-        parser.sections())
+    excluded = template_files() + filters() + reading_lists()
+    return [feed for feed in parser.sections()
+            if feed != 'Planet' and feed not in excluded]
 
 def reading_lists():
     """ list of lists of feed subscriptions """
@@ -375,10 +376,10 @@ def filters(section=None):
         filters += parser.get('Planet', 'filters').split()
     if filter(section):
         filters.append('regexp_sifter.py?require=' +
-            urllib.quote(filter(section)))
+            urllib.parse.quote(filter(section)))
     if exclude(section):
         filters.append('regexp_sifter.py?exclude=' +
-            urllib.quote(exclude(section)))
+            urllib.parse.quote(exclude(section)))
     for section in section and [section] or template_files():
         if parser.has_option(section, 'filters'):
             filters += parser.get(section, 'filters').split()
@@ -386,18 +387,16 @@ def filters(section=None):
 
 def planet_options():
     """ dictionary of planet wide options"""
-    return dict(map(lambda opt: (opt,
-        parser.get('Planet', opt, raw=(opt=="log_format"))),
-        parser.options('Planet')))
+    return dict([(opt,
+        parser.get('Planet', opt, raw=(opt=="log_format"))) for opt in parser.options('Planet')])
 
 def feed_options(section):
     """ dictionary of feed specific options"""
-    import config
+    from . import config
     options = dict([(key,value) for key,value in planet_options().items()
         if key not in planet_predefined_options])
     if parser.has_section(section):
-        options.update(dict(map(lambda opt: (opt, parser.get(section,opt)),
-            parser.options(section))))
+        options.update(dict([(opt, parser.get(section,opt)) for opt in parser.options(section)]))
     return options
 
 def template_options(section):
@@ -410,4 +409,4 @@ def filter_options(section):
 
 def write(file=sys.stdout):
     """ write out an updated template """
-    print parser.write(file)
+    print(parser.write(file))

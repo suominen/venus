@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+from __future__ import absolute_import
 import os.path
 import unittest, xml.dom.minidom, datetime
 
@@ -48,6 +49,6 @@ class DjangoFilterTests(unittest.TestCase):
 try:
     from django.conf import settings
 except ImportError:
-    logger.warn("Django is not available => can't test django filters")
+    if logger: logger.warn("Django is not available => can't test django filters")
     for method in dir(DjangoFilterTests):
         if method.startswith('test_'):  delattr(DjangoFilterTests,method)

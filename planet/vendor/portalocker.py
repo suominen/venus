@@ -40,6 +40,8 @@ Author: Jonathan Feinberg <jdf@pobox.com>
 Version: $Id: portalocker.py,v 1.3 2001/05/29 18:47:55 Administrator Exp $
 """
 
+from __future__ import absolute_import
+from __future__ import print_function
 import os
 
 if os.name == 'nt':
@@ -86,7 +88,7 @@ if __name__ == '__main__':
 	timestamp = strftime("%m/%d/%Y %H:%M:%S\n", localtime(time()))
 	log.write( timestamp )
 
-	print "Wrote lines. Hit enter to release lock."
+	print("Wrote lines. Hit enter to release lock.")
 	dummy = sys.stdin.readline()
 
 	log.close()

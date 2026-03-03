@@ -3,6 +3,8 @@
 Main program to run just the expunge portion of planet
 """
 
+from __future__ import absolute_import
+from __future__ import print_function
 import os.path
 import sys
 from planet import expunge, config
@@ -13,5 +15,5 @@ if __name__ == '__main__':
         config.load(sys.argv[1])
         expunge.expungeCache()
     else:
-        print "Usage:"
-        print "  python %s config.ini" % sys.argv[0]
+        print("Usage:")
+        print("  python %s config.ini" % sys.argv[0])

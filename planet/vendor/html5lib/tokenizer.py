@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 try:
     frozenset
 except NameError:
@@ -7,16 +8,16 @@ except NameError:
 try:
     from collections import deque
 except ImportError:
-    from utils import deque
+    from .utils import deque
     
-from constants import spaceCharacters
-from constants import entitiesWindows1252, entities
-from constants import asciiLowercase, asciiLetters, asciiUpper2Lower
-from constants import digits, hexDigits, EOF
-from constants import tokenTypes, tagTokenTypes
-from constants import replacementCharacters
+from .constants import spaceCharacters
+from .constants import entitiesWindows1252, entities
+from .constants import asciiLowercase, asciiLetters, asciiUpper2Lower
+from .constants import digits, hexDigits, EOF
+from .constants import tokenTypes, tagTokenTypes
+from .constants import replacementCharacters
 
-from inputstream import HTMLInputStream
+from .inputstream import HTMLInputStream
 
 # Group entities by their first character, for faster lookups
 entitiesByFirstChar = {}
@@ -130,7 +131,7 @@ class HTMLTokenizer:
             try:
                 # Try/except needed as UCS-2 Python builds' unichar only works
                 # within the BMP.
-                char = unichr(charAsInt)
+                char = chr(charAsInt)
             except ValueError:
                 char = eval("u'\\U%08x'" % charAsInt)
 
@@ -194,7 +195,7 @@ class HTMLTokenizer:
 
             # Try to find the longest entity the string will match to take care
             # of &noti for instance.
-            for entityLength in xrange(len(charStack)-1, 1, -1):
+            for entityLength in range(len(charStack)-1, 1, -1):
                 possibleEntityName = "".join(charStack[:entityLength])
                 if possibleEntityName in entities:
                     entityName = possibleEntityName

@@ -26,6 +26,6 @@ except:
 
 from html5lib import treewalkers, serializer
 tokens = treewalkers.getTreeWalker('dom')(doc)
-serializer = serializer.HTMLSerializer(**dict(opts))
-for text in serializer.serialize(tokens, encoding='utf-8'):
+s = serializer.HTMLSerializer(**dict(opts))
+for text in s.serialize(tokens):
     sys.stdout.write(text)

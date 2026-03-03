@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+from __future__ import absolute_import
 import unittest, xml.dom.minidom
 from planet import shell, config, logger
 
@@ -17,6 +18,6 @@ class GenshiFilterTests(unittest.TestCase):
 try:
     import genshi
 except:
-    logger.warn("Genshi is not available => can't test genshi filters")
+    if logger: logger.warn("Genshi is not available => can't test genshi filters")
     for method in dir(GenshiFilterTests):
         if method.startswith('test_'):  delattr(GenshiFilterTests,method)

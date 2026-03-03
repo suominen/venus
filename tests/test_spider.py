@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+from __future__ import absolute_import
 import unittest, os, glob, calendar, shutil, time
 from planet.spider import filename, spiderPlanet, writeCache
 from planet import feedparser, config
@@ -100,7 +101,7 @@ class SpiderTest(unittest.TestCase):
                   os.path.join(workdir, "blacklist", 
             'planet.intertwingly.net,2006,testfeed1,1'))
 
-	self.spiderFeed(testfeed % '1b')
+        self.spiderFeed(testfeed % '1b')
         self.assertEqual(3, len(glob.glob(workdir+"/planet*")))
 
     def test_spiderUpdate(self):
@@ -146,7 +147,7 @@ class SpiderTest(unittest.TestCase):
         _PORT = config.parser.getint('Planet','test_port')
 
         log = []
-        from SimpleHTTPServer import SimpleHTTPRequestHandler
+        from http.server import SimpleHTTPRequestHandler
         class TestRequestHandler(SimpleHTTPRequestHandler):
             def log_message(self, format, *args):
                 log.append(args)
@@ -158,7 +159,7 @@ class SpiderTest(unittest.TestCase):
               self.done = 0
               Thread.__init__(self)
           def run(self):
-              from BaseHTTPServer import HTTPServer
+              from http.server import HTTPServer
               httpd = HTTPServer(('',_PORT), TestRequestHandler)
               self.ready = 1
               while not self.done:
@@ -173,8 +174,8 @@ class SpiderTest(unittest.TestCase):
             spiderPlanet()
         finally:
             httpd.done = 1
-            import urllib
-            urllib.urlopen('http://127.0.0.1:%d/' % _PORT).read()
+            import urllib.request, urllib.parse, urllib.error
+            urllib.request.urlopen('http://127.0.0.1:%d/' % _PORT).read()
 
         status = [int(rec[1]) for rec in log if str(rec[0]).startswith('GET ')]
         status.sort()

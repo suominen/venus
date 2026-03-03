@@ -1,10 +1,10 @@
+from __future__ import absolute_import
 import os
-
 def quote(string, apos):
     """ quote a string so that it can be passed as a parameter """
-    if type(string) == unicode:
-        string=string.encode('utf-8')
-    if apos.startswith("\\"): string.replace('\\','\\\\')
+    if isinstance(string, bytes):
+        string = string.decode('utf-8')
+    if apos.startswith("\\"): string = string.replace('\\','\\\\')
 
     if string.find("'")<0:
         return "'" + string + "'"
@@ -42,10 +42,8 @@ def run(script, doc, output_file=None, options={}):
         style.freeStylesheet()
         output.freeDoc()
     elif output_file:
-        import warnings
-        if hasattr(warnings, 'simplefilter'):
-            warnings.simplefilter('ignore', RuntimeWarning)
-        docfile = os.tmpnam()
+        import tempfile
+        docfile = tempfile.mktemp()
         file = open(docfile,'w')
         file.write(doc)
         file.close()
@@ -68,10 +66,13 @@ def run(script, doc, output_file=None, options={}):
         proc = Popen(['xsltproc'] + options + [script, '-'],
             stdin=PIPE, stdout=PIPE, stderr=PIPE)
 
-        result, stderr = proc.communicate(doc)
+        doc_bytes = doc.encode('utf-8') if isinstance(doc, str) else doc
+        result, stderr = proc.communicate(doc_bytes)
         if stderr:
             import planet
             planet.logger.error(stderr)
+        if isinstance(result, bytes):
+            result = result.decode('utf-8')
 
     if dom: dom.freeDoc()
 

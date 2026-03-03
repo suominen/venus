@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+from __future__ import absolute_import
 import unittest, os, glob, shutil, time
 from planet.spider import filename
 from planet import feedparser, config

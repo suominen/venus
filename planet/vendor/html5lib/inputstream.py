@@ -1,12 +1,12 @@
+from __future__ import absolute_import
 import codecs
 import re
 import types
 import sys
 
-from constants import EOF, spaceCharacters, asciiLetters, asciiUppercase
-from constants import encodings, ReparseException
-import utils
-
+from .constants import EOF, spaceCharacters, asciiLetters, asciiUppercase
+from .constants import encodings, ReparseException
+from . import utils
 #Non-unicode versions of constants for use in the pre-parser
 spaceCharactersBytes = frozenset([str(item) for item in spaceCharacters])
 asciiLettersBytes = frozenset([str(item) for item in asciiLetters])
@@ -23,7 +23,7 @@ non_bmp_invalid_codepoints = set([0x1FFFE, 0x1FFFF, 0x2FFFE, 0x2FFFF, 0x3FFFE,
                                   0xDFFFF, 0xEFFFE, 0xEFFFF, 0xFFFFE, 0xFFFFF,
                                   0x10FFFE, 0x10FFFF])
 
-ascii_punctuation_re = re.compile(ur"[\u0009-\u000D\u0020-\u002F\u003A-\u0040\u005B-\u0060\u007B-\u007E]")
+ascii_punctuation_re = re.compile("[\u0009-\u000D\u0020-\u002F\u003A-\u0040\u005B-\u0060\u007B-\u007E]")
 
 # Cache for charsUntil()
 charsUntilRegEx = {}
@@ -189,11 +189,13 @@ class HTMLInputStream:
             stream = source
         else:
             # Otherwise treat source as a string and convert to a file object
-            if isinstance(source, unicode):
+            if isinstance(source, str):
                 source = source.encode('utf-8')
                 self.charEncoding = ("utf-8", "certain")
-            import cStringIO
-            stream = cStringIO.StringIO(str(source))
+            from io import BytesIO
+            if isinstance(source, str):
+                source = source.encode('utf-8')
+            stream = BytesIO(source)
 
         if (not(hasattr(stream, "tell") and hasattr(stream, "seek")) or
             stream is sys.stdin):
@@ -254,7 +256,7 @@ class HTMLInputStream:
             self.rawStream.seek(0)
             self.reset()
             self.charEncoding = (newEncoding, "certain")
-            raise ReparseException, "Encoding changed from %s to %s"%(self.charEncoding[0], newEncoding)
+            raise ReparseException("Encoding changed from %s to %s"%(self.charEncoding[0], newEncoding))
             
     def detectBOM(self):
         """Attempts to detect at BOM at the start of the stream. If
@@ -364,15 +366,15 @@ class HTMLInputStream:
         return True
 
     def characterErrorsUCS4(self, data):
-        for i in xrange(data.count(u"\u0000")):
+        for i in range(data.count(u"\u0000")):
             self.errors.append("null-character")
-        for i in xrange(len(invalid_unicode_re.findall(data))):
+        for i in range(len(invalid_unicode_re.findall(data))):
             self.errors.append("invalid-codepoint")
 
     def characterErrorsUCS2(self, data):
         #Someone picked the wrong compile option
         #You lose
-        for i in xrange(data.count(u"\u0000")):
+        for i in range(data.count(u"\u0000")):
             self.errors.append("null-character")
         skip = False
         import sys
@@ -636,7 +638,7 @@ class EncodingParser(object):
         return self.handlePossibleTag(False)
 
     def handlePossibleEndTag(self):
-        self.data.next()
+        next(self.data)
         return self.handlePossibleTag(True)
 
     def handlePossibleTag(self, endTag):
@@ -684,7 +686,7 @@ class EncodingParser(object):
             elif c in spaceCharactersBytes:
                 #Step 6!
                 c = data.skip()
-                c = data.next()
+                c = next(data)
                 break
             elif c in ("/", ">"):
                 return "".join(attrName), ""
@@ -695,13 +697,13 @@ class EncodingParser(object):
             else:
                 attrName.append(c)
             #Step 5
-            c = data.next()
+            c = next(data)
         #Step 7
         if c != "=":
             data.previous()
             return "".join(attrName), ""
         #Step 8
-        data.next()
+        next(data)
         #Step 9
         c = data.skip()
         #Step 10
@@ -710,10 +712,10 @@ class EncodingParser(object):
             quoteChar = c
             while True:
                 #10.2
-                c = data.next()
+                c = next(data)
                 #10.3
                 if c == quoteChar:
-                    data.next()
+                    next(data)
                     return "".join(attrName), "".join(attrValue)
                 #10.4
                 elif c in asciiUppercaseBytes:
@@ -731,7 +733,7 @@ class EncodingParser(object):
             attrValue.append(c)
         # Step 11
         while True:
-            c = data.next()
+            c = next(data)
             if c in spacesAngleBrackets:
                 return "".join(attrName), "".join(attrValue)
             elif c in asciiUppercaseBytes:
@@ -782,7 +784,7 @@ class ContentAttrParser(object):
 def codecName(encoding):
     """Return the python codec name corresponding to an encoding or None if the
     string doesn't correspond to a valid encoding."""
-    if (encoding is not None and type(encoding) in types.StringTypes):
+    if (encoding is not None and type(encoding) in (str,)):
         canonicalName = ascii_punctuation_re.sub("", encoding).lower()
         return encodings.get(canonicalName, None)
     else:

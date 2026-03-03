@@ -4,9 +4,10 @@
 # Note: this may create "illegal" heading levels, like h7 and beyond.
 #
 
+from __future__ import absolute_import
+from __future__ import print_function
 import sys
 from xml.dom import minidom, XHTML_NAMESPACE
-
 # determine permissible minimimum heading
 if '--min' in sys.argv:
   minhead = int(sys.argv[sys.argv.index('--min')+1])
@@ -33,4 +34,4 @@ if first < minhead:
       oldhead.parentNode.replaceChild(newhead, oldhead)
 
 # return (possibly modified) document
-print doc.toxml('utf-8')
+sys.stdout.buffer.write(doc.toxml('utf-8'))

@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 
-import unittest, os, sys, glob, new, re, StringIO, time
+from __future__ import absolute_import
+import unittest, os, sys, glob, re, time
+from io import StringIO
 from planet import feedparser
 from planet.reconstitute import reconstitute
 from planet.scrub import scrub
@@ -19,10 +21,10 @@ class ReconstituteTest(unittest.TestCase):
             description, expect = self.desc_re.search(data).groups()
             testcase.close()
         except:
-            raise RuntimeError, "can't parse %s" % name
+            raise RuntimeError("can't parse %s" % name)
 
         # parse and reconstitute to a string
-        work = StringIO.StringIO()
+        work = StringIO()
         results = feedparser.parse(data)
         scrub(testfiles%name, results)
         reconstitute(results, results.entries[0]).writexml(work)
@@ -41,5 +43,4 @@ class ReconstituteTest(unittest.TestCase):
 for testcase in glob.glob(testfiles % '*'):
     root = os.path.splitext(os.path.basename(testcase))[0]
     func = lambda self, name=root: self.eval(name)
-    method = new.instancemethod(func, None, ReconstituteTest)
-    setattr(ReconstituteTest, "test_" + root, method)
+    setattr(ReconstituteTest, "test_" + root, func)

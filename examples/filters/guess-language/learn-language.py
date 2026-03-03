@@ -7,12 +7,13 @@ This utility saves a Trigram object on file.
 
 Requires Python 2.1, recommends 2.4.
 """
+from __future__ import absolute_import
 __authors__ = [ "Eric van der Vlist <vdv@dyomedea.com>"]
 __license__ = "Python"
 
 from trigram import Trigram
 from sys import argv
-from cPickle import dump
+from pickle import dump
 
 
 def main():

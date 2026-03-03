@@ -9,6 +9,7 @@ This script captures such output.  It should be run whenever there is
 a major change in the contract between stages
 """
 
+from __future__ import absolute_import
 import shutil, os, sys
 
 # move up a directory
